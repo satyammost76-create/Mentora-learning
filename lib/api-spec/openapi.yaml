@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EduAI Bihar - AI-powered study platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: openai
+    description: OpenAI AI chat, image, and audio operations
+  - name: notes
+    description: Study notes operations
+  - name: mcq
+    description: MCQ practice operations
+  - name: doubts
+    description: Saved doubt/question operations
 paths:
   /healthz:
     get:
@@ -24,6 +32,361 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+  /openai/conversations/{id}/voice-messages:
+    post:
+      operationId: sendOpenaiVoiceMessage
+      tags: [openai]
+      summary: Send audio and receive a streaming voice response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiVoiceMessageInput"
+      responses:
+        "200":
+          description: SSE stream of transcript and audio chunks
+          content:
+            text/event-stream: {}
+  /openai/generate-image:
+    post:
+      operationId: generateOpenaiImage
+      tags: [openai]
+      summary: Generate an image from a text prompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiImageInput"
+      responses:
+        "200":
+          description: Generated image data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiImageOutput"
+
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List notes with optional filters
+      parameters:
+        - name: subject
+          in: query
+          schema:
+            type: string
+        - name: class
+          in: query
+          schema:
+            type: integer
+        - name: board
+          in: query
+          schema:
+            type: string
+        - name: medium
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+
+  /notes/subjects:
+    get:
+      operationId: listNoteSubjects
+      tags: [notes]
+      summary: List available subjects grouped by class and board
+      responses:
+        "200":
+          description: Available subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NoteSubject"
+
+  /notes/{id}:
+    get:
+      operationId: getNote
+      tags: [notes]
+      summary: Get a single note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Note details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        "404":
+          description: Not found
+
+  /mcq/categories:
+    get:
+      operationId: listMcqCategories
+      tags: [mcq]
+      summary: List MCQ subject categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/McqCategory"
+
+  /mcq/questions:
+    get:
+      operationId: listMcqQuestions
+      tags: [mcq]
+      summary: Get MCQ questions for practice
+      parameters:
+        - name: subject
+          in: query
+          schema:
+            type: string
+        - name: class
+          in: query
+          schema:
+            type: integer
+        - name: board
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of MCQ questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/McqQuestion"
+
+  /mcq/scores:
+    post:
+      operationId: submitMcqScore
+      tags: [mcq]
+      summary: Submit a quiz score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/McqScoreInput"
+      responses:
+        "201":
+          description: Score saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McqScore"
+
+  /mcq/scores/stats:
+    get:
+      operationId: getMcqStats
+      tags: [mcq]
+      summary: Get overall MCQ stats and recent scores
+      responses:
+        "200":
+          description: MCQ stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McqStats"
+
+  /doubts:
+    get:
+      operationId: listDoubts
+      tags: [doubts]
+      summary: List saved doubts/questions
+      responses:
+        "200":
+          description: List of saved doubts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doubt"
+    post:
+      operationId: saveDoubt
+      tags: [doubts]
+      summary: Save a doubt/question with AI answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoubtInput"
+      responses:
+        "201":
+          description: Saved doubt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doubt"
+
+  /doubts/{id}:
+    delete:
+      operationId: deleteDoubt
+      tags: [doubts]
+      summary: Delete a saved doubt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +397,318 @@ components:
       required:
         - status
 
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    OpenaiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    OpenaiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    OpenaiVoiceMessageInput:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+      required:
+        - audio
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    OpenaiImageInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+        size:
+          type: string
+          enum: ["1024x1024", "1536x1024", "1024x1536", "auto"]
+      required:
+        - prompt
+    OpenaiImageOutput:
+      type: object
+      properties:
+        b64_json:
+          type: string
+      required:
+        - b64_json
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Note:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+        medium:
+          type: string
+        description:
+          type: ["string", "null"]
+        pdfUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - subject
+        - class
+        - board
+        - medium
+        - createdAt
+
+    NoteSubject:
+      type: object
+      properties:
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+        count:
+          type: integer
+      required:
+        - subject
+        - class
+        - board
+        - count
+
+    McqCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+        questionCount:
+          type: integer
+      required:
+        - id
+        - subject
+        - class
+        - board
+        - questionCount
+
+    McqQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: integer
+        explanation:
+          type: ["string", "null"]
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+      required:
+        - id
+        - question
+        - options
+        - correctIndex
+        - subject
+        - class
+        - board
+
+    McqScoreInput:
+      type: object
+      properties:
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+        timeTakenSeconds:
+          type: integer
+      required:
+        - subject
+        - class
+        - board
+        - totalQuestions
+        - correctAnswers
+        - timeTakenSeconds
+
+    McqScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+        timeTakenSeconds:
+          type: integer
+        percentage:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subject
+        - class
+        - board
+        - totalQuestions
+        - correctAnswers
+        - timeTakenSeconds
+        - percentage
+        - createdAt
+
+    McqStats:
+      type: object
+      properties:
+        totalQuizzes:
+          type: integer
+        averageScore:
+          type: number
+        bestScore:
+          type: number
+        recentScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/McqScore"
+      required:
+        - totalQuizzes
+        - averageScore
+        - bestScore
+        - recentScores
+
+    Doubt:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        answer:
+          type: string
+        language:
+          type: string
+        subject:
+          type: ["string", "null"]
+        class:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - question
+        - answer
+        - language
+        - createdAt
+
+    DoubtInput:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+        language:
+          type: string
+        subject:
+          type: string
+        class:
+          type: integer
+      required:
+        - question
+        - answer
+        - language

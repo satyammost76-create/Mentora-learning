@@ -1,0 +1,93 @@
+import { Router, type IRouter } from "express";
+import { db, mcqCategoriesTable, mcqQuestionsTable, mcqScoresTable } from "@workspace/db";
+import { eq, and, desc, avg, max, type SQL } from "drizzle-orm";
+import {
+  ListMcqQuestionsQueryParams,
+  SubmitMcqScoreBody,
+  ListMcqCategoriesResponse,
+  ListMcqQuestionsResponse,
+  GetMcqStatsResponse,
+} from "@workspace/api-zod";
+import { sql } from "drizzle-orm";
+
+const router: IRouter = Router();
+
+router.get("/mcq/categories", async (_req, res): Promise<void> => {
+  const categories = await db.select().from(mcqCategoriesTable).orderBy(mcqCategoriesTable.class, mcqCategoriesTable.subject);
+  res.json(ListMcqCategoriesResponse.parse(categories));
+});
+
+router.get("/mcq/questions", async (req, res): Promise<void> => {
+  const query = ListMcqQuestionsQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+
+  const conditions: SQL[] = [];
+  if (query.data.subject) conditions.push(eq(mcqQuestionsTable.subject, query.data.subject));
+  if (query.data.class) conditions.push(eq(mcqQuestionsTable.class, Number(query.data.class)));
+  if (query.data.board) conditions.push(eq(mcqQuestionsTable.board, query.data.board));
+
+  const limit = query.data.limit ? Number(query.data.limit) : 10;
+
+  const questions = await db
+    .select()
+    .from(mcqQuestionsTable)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .limit(limit)
+    .orderBy(sql`RANDOM()`);
+
+  res.json(ListMcqQuestionsResponse.parse(questions));
+});
+
+router.post("/mcq/scores", async (req, res): Promise<void> => {
+  const parsed = SubmitMcqScoreBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const percentage = (parsed.data.correctAnswers / parsed.data.totalQuestions) * 100;
+
+  const [score] = await db
+    .insert(mcqScoresTable)
+    .values({ ...parsed.data, percentage })
+    .returning();
+
+  res.status(201).json(score);
+});
+
+router.get("/mcq/scores/stats", async (_req, res): Promise<void> => {
+  const countResult = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(mcqScoresTable);
+
+  const aggResult = await db
+    .select({
+      avgScore: avg(mcqScoresTable.percentage),
+      bestScore: max(mcqScoresTable.percentage),
+    })
+    .from(mcqScoresTable);
+
+  const recentScores = await db
+    .select()
+    .from(mcqScoresTable)
+    .orderBy(desc(mcqScoresTable.createdAt))
+    .limit(10);
+
+  const totalQuizzes = countResult[0]?.count ?? 0;
+  const averageScore = parseFloat(aggResult[0]?.avgScore ?? "0");
+  const bestScore = parseFloat(aggResult[0]?.bestScore ?? "0");
+
+  res.json(
+    GetMcqStatsResponse.parse({
+      totalQuizzes,
+      averageScore,
+      bestScore,
+      recentScores,
+    })
+  );
+});
+
+export default router;
