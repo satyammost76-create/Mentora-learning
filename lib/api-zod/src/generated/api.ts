@@ -213,6 +213,23 @@ export const ListMcqQuestionsResponse = zod.array(ListMcqQuestionsResponseItem)
 
 
 /**
+ * @summary List recent MCQ scores for the current user
+ */
+export const ListMcqScoresResponseItem = zod.object({
+  "id": zod.number(),
+  "subject": zod.string(),
+  "class": zod.number(),
+  "board": zod.string(),
+  "totalQuestions": zod.number(),
+  "correctAnswers": zod.number(),
+  "timeTakenSeconds": zod.number(),
+  "percentage": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+export const ListMcqScoresResponse = zod.array(ListMcqScoresResponseItem)
+
+
+/**
  * @summary Submit a quiz score
  */
 export const SubmitMcqScoreBody = zod.object({

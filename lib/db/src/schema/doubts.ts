@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 
 export const doubtsTable = pgTable("doubts", {
   id: serial("id").primaryKey(),
+  userId: text("user_id"),
   question: text("question").notNull(),
   answer: text("answer").notNull(),
   language: text("language").notNull().default("hindi"),

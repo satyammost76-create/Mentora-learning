@@ -1119,6 +1119,83 @@ export function useListMcqQuestions<TData = Awaited<ReturnType<typeof listMcqQue
 
 
 
+export const getListMcqScoresUrl = () => {
+
+
+
+
+  return `/api/mcq/scores`
+}
+
+/**
+ * @summary List recent MCQ scores for the current user
+ */
+export const listMcqScores = async ( options?: RequestInit): Promise<McqScore[]> => {
+
+  return customFetch<McqScore[]>(getListMcqScoresUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMcqScoresQueryKey = () => {
+    return [
+    `/api/mcq/scores`
+    ] as const;
+    }
+
+
+export const getListMcqScoresQueryOptions = <TData = Awaited<ReturnType<typeof listMcqScores>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMcqScores>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMcqScoresQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMcqScores>>> = ({ signal }) => listMcqScores({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMcqScores>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMcqScoresQueryResult = NonNullable<Awaited<ReturnType<typeof listMcqScores>>>
+export type ListMcqScoresQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List recent MCQ scores for the current user
+ */
+
+export function useListMcqScores<TData = Awaited<ReturnType<typeof listMcqScores>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMcqScores>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMcqScoresQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getSubmitMcqScoreUrl = () => {
 
 

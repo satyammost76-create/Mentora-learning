@@ -16,6 +16,7 @@ export function Navbar() {
 
   const navLinks = [
     { name: "Home", href: "/" },
+    { name: "Dashboard", href: "/dashboard", auth: true },
     { name: "Doubt Solver", href: "/doubt-solver" },
     { name: "Notes", href: "/notes" },
     { name: "MCQ Practice", href: "/mcq" },
@@ -33,15 +34,27 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-            >
-              {link.name}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const linkContent = (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+              >
+                {link.name}
+              </Link>
+            );
+
+            if (link.auth) {
+              return (
+                <Show when="signed-in" key={`auth-${link.name}`}>
+                  {linkContent}
+                </Show>
+              );
+            }
+
+            return linkContent;
+          })}
 
           <Button
             variant="ghost"
@@ -104,16 +117,28 @@ export function Navbar() {
       {isOpen && (
         <div className="md:hidden border-b bg-background">
           <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                {link.name}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const linkContent = (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  {link.name}
+                </Link>
+              );
+
+              if (link.auth) {
+                return (
+                  <Show when="signed-in" key={`auth-mobile-${link.name}`}>
+                    {linkContent}
+                  </Show>
+                );
+              }
+
+              return linkContent;
+            })}
             <div className="pt-2 border-t flex flex-col gap-2">
               <Show when="signed-out">
                 <Button variant="outline" size="sm" asChild className="w-full">

@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, mcqCategoriesTable, mcqQuestionsTable, mcqScoresTable } from "@workspace/db";
 import { eq, and, desc, avg, max, type SQL } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
 import {
   ListMcqQuestionsQueryParams,
   SubmitMcqScoreBody,
@@ -13,7 +14,10 @@ import { sql } from "drizzle-orm";
 const router: IRouter = Router();
 
 router.get("/mcq/categories", async (_req, res): Promise<void> => {
-  const categories = await db.select().from(mcqCategoriesTable).orderBy(mcqCategoriesTable.class, mcqCategoriesTable.subject);
+  const categories = await db
+    .select()
+    .from(mcqCategoriesTable)
+    .orderBy(mcqCategoriesTable.class, mcqCategoriesTable.subject);
   res.json(ListMcqCategoriesResponse.parse(categories));
 });
 
@@ -41,7 +45,21 @@ router.get("/mcq/questions", async (req, res): Promise<void> => {
   res.json(ListMcqQuestionsResponse.parse(questions));
 });
 
+router.get("/mcq/scores", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
+
+  const scores = await db
+    .select()
+    .from(mcqScoresTable)
+    .where(userId ? eq(mcqScoresTable.userId, userId) : undefined)
+    .orderBy(desc(mcqScoresTable.createdAt))
+    .limit(20);
+
+  res.json(scores);
+});
+
 router.post("/mcq/scores", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
   const parsed = SubmitMcqScoreBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -52,27 +70,33 @@ router.post("/mcq/scores", async (req, res): Promise<void> => {
 
   const [score] = await db
     .insert(mcqScoresTable)
-    .values({ ...parsed.data, percentage })
+    .values({ ...parsed.data, percentage, userId: userId ?? null })
     .returning();
 
   res.status(201).json(score);
 });
 
-router.get("/mcq/scores/stats", async (_req, res): Promise<void> => {
+router.get("/mcq/scores/stats", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
+  const whereClause = userId ? eq(mcqScoresTable.userId, userId) : undefined;
+
   const countResult = await db
     .select({ count: sql<number>`count(*)::int` })
-    .from(mcqScoresTable);
+    .from(mcqScoresTable)
+    .where(whereClause);
 
   const aggResult = await db
     .select({
       avgScore: avg(mcqScoresTable.percentage),
       bestScore: max(mcqScoresTable.percentage),
     })
-    .from(mcqScoresTable);
+    .from(mcqScoresTable)
+    .where(whereClause);
 
   const recentScores = await db
     .select()
     .from(mcqScoresTable)
+    .where(whereClause)
     .orderBy(desc(mcqScoresTable.createdAt))
     .limit(10);
 

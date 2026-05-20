@@ -15,6 +15,7 @@ import Notes from "@/pages/Notes";
 import McqPractice from "@/pages/McqPractice";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
+import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -142,6 +143,14 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
+          <Route path="/dashboard">
+            <Show when="signed-in">
+              <Dashboard />
+            </Show>
+            <Show when="signed-out">
+              <Redirect to="/sign-in" />
+            </Show>
+          </Route>
           <Route path="/doubt-solver">
             <Show when="signed-in">
               <DoubtSolver />

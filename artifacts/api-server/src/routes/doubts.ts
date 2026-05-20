@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, doubtsTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
 import {
   SaveDoubtBody,
   DeleteDoubtParams,
@@ -9,16 +10,20 @@ import {
 
 const router: IRouter = Router();
 
-router.get("/doubts", async (_req, res): Promise<void> => {
+router.get("/doubts", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
+
   const doubts = await db
     .select()
     .from(doubtsTable)
+    .where(userId ? eq(doubtsTable.userId, userId) : undefined)
     .orderBy(desc(doubtsTable.createdAt));
 
   res.json(ListDoubtsResponse.parse(doubts));
 });
 
 router.post("/doubts", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
   const parsed = SaveDoubtBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -27,22 +32,27 @@ router.post("/doubts", async (req, res): Promise<void> => {
 
   const [doubt] = await db
     .insert(doubtsTable)
-    .values(parsed.data)
+    .values({ ...parsed.data, userId: userId ?? null })
     .returning();
 
   res.status(201).json(doubt);
 });
 
 router.delete("/doubts/:id", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
   const params = DeleteDoubtParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
+  const conditions = userId
+    ? and(eq(doubtsTable.id, params.data.id), eq(doubtsTable.userId, userId))
+    : eq(doubtsTable.id, params.data.id);
+
   const [deleted] = await db
     .delete(doubtsTable)
-    .where(eq(doubtsTable.id, params.data.id))
+    .where(conditions)
     .returning();
 
   if (!deleted) {
