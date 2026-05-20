@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useListMcqCategories, useListMcqQuestions, useSubmitMcqScore, useGetMcqStats } from "@workspace/api-client-react";
+import { useUser } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { SubjectBadge } from "@/components/SubjectBadge";
@@ -108,6 +109,7 @@ function QuizRunner({ category, onExit }: { category: any, onExit: () => void })
   }, { query: { enabled: !!category } });
 
   const submitScore = useSubmitMcqScore();
+  const { user } = useUser();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -167,6 +169,9 @@ function QuizRunner({ category, onExit }: { category: any, onExit: () => void })
       setTimeLeft(30);
     } else {
       setIsFinished(true);
+      const displayName = user?.firstName
+        ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
+        : user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] ?? undefined;
       submitScore.mutate({
         data: {
           subject: category.subject,
@@ -174,7 +179,8 @@ function QuizRunner({ category, onExit }: { category: any, onExit: () => void })
           board: category.board,
           totalQuestions: questions.length,
           correctAnswers: score + (selectedOption === currentQuestion.correctIndex ? 1 : 0),
-          timeTakenSeconds: timeTakenTotal
+          timeTakenSeconds: timeTakenTotal,
+          displayName,
         }
       });
     }

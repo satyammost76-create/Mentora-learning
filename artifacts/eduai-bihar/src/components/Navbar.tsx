@@ -20,6 +20,7 @@ export function Navbar() {
     { name: "Doubt Solver", href: "/doubt-solver" },
     { name: "Notes", href: "/notes" },
     { name: "MCQ Practice", href: "/mcq" },
+    { name: "Leaderboard", href: "/leaderboard" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
@@ -139,6 +140,15 @@ export function Navbar() {
 
               return linkContent;
             })}
+            <Show when="signed-in">
+              <Link
+                href="/dashboard"
+                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+                onClick={() => setIsOpen(false)}
+              >
+                Dashboard
+              </Link>
+            </Show>
             <div className="pt-2 border-t flex flex-col gap-2">
               <Show when="signed-out">
                 <Button variant="outline" size="sm" asChild className="w-full">

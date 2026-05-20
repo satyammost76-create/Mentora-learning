@@ -340,6 +340,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/McqScore"
 
+  /mcq/leaderboard:
+    get:
+      operationId: getMcqLeaderboard
+      tags: [mcq]
+      summary: Get top scorers leaderboard
+      responses:
+        "200":
+          description: Leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
   /mcq/scores/stats:
     get:
       operationId: getMcqStats
@@ -623,6 +638,8 @@ components:
           type: integer
         timeTakenSeconds:
           type: integer
+        displayName:
+          type: string
       required:
         - subject
         - class
@@ -630,6 +647,34 @@ components:
         - totalQuestions
         - correctAnswers
         - timeTakenSeconds
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        userId:
+          type: string
+        displayName:
+          type: ["string", "null"]
+        bestScore:
+          type: number
+        averageScore:
+          type: number
+        totalQuizzes:
+          type: integer
+        totalCorrect:
+          type: integer
+        totalQuestions:
+          type: integer
+        rank:
+          type: integer
+      required:
+        - userId
+        - bestScore
+        - averageScore
+        - totalQuizzes
+        - totalCorrect
+        - totalQuestions
+        - rank
 
     McqScore:
       type: object

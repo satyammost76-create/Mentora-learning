@@ -238,8 +238,25 @@ export const SubmitMcqScoreBody = zod.object({
   "board": zod.string(),
   "totalQuestions": zod.number(),
   "correctAnswers": zod.number(),
-  "timeTakenSeconds": zod.number()
+  "timeTakenSeconds": zod.number(),
+  "displayName": zod.string().optional()
 })
+
+
+/**
+ * @summary Get top scorers leaderboard
+ */
+export const GetMcqLeaderboardResponseItem = zod.object({
+  "userId": zod.string(),
+  "displayName": zod.string().nullish(),
+  "bestScore": zod.number(),
+  "averageScore": zod.number(),
+  "totalQuizzes": zod.number(),
+  "totalCorrect": zod.number(),
+  "totalQuestions": zod.number(),
+  "rank": zod.number()
+})
+export const GetMcqLeaderboardResponse = zod.array(GetMcqLeaderboardResponseItem)
 
 
 /**

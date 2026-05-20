@@ -23,6 +23,7 @@ import type {
   Doubt,
   DoubtInput,
   HealthStatus,
+  LeaderboardEntry,
   ListMcqQuestionsParams,
   ListNotesParams,
   McqCategory,
@@ -1266,6 +1267,83 @@ export const useSubmitMcqScore = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getSubmitMcqScoreMutationOptions(options));
     }
+
+export const getGetMcqLeaderboardUrl = () => {
+
+
+
+
+  return `/api/mcq/leaderboard`
+}
+
+/**
+ * @summary Get top scorers leaderboard
+ */
+export const getMcqLeaderboard = async ( options?: RequestInit): Promise<LeaderboardEntry[]> => {
+
+  return customFetch<LeaderboardEntry[]>(getGetMcqLeaderboardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMcqLeaderboardQueryKey = () => {
+    return [
+    `/api/mcq/leaderboard`
+    ] as const;
+    }
+
+
+export const getGetMcqLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getMcqLeaderboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcqLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMcqLeaderboardQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMcqLeaderboard>>> = ({ signal }) => getMcqLeaderboard({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMcqLeaderboard>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMcqLeaderboardQueryResult = NonNullable<Awaited<ReturnType<typeof getMcqLeaderboard>>>
+export type GetMcqLeaderboardQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get top scorers leaderboard
+ */
+
+export function useGetMcqLeaderboard<TData = Awaited<ReturnType<typeof getMcqLeaderboard>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcqLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMcqLeaderboardQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetMcqStatsUrl = () => {
 

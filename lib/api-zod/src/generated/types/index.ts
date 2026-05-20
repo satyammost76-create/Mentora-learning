@@ -9,6 +9,7 @@
 export * from './doubt';
 export * from './doubtInput';
 export * from './healthStatus';
+export * from './leaderboardEntry';
 export * from './listMcqQuestionsParams';
 export * from './listNotesParams';
 export * from './mcqCategory';

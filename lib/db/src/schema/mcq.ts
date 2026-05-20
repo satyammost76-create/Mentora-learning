@@ -25,6 +25,7 @@ export const mcqQuestionsTable = pgTable("mcq_questions", {
 export const mcqScoresTable = pgTable("mcq_scores", {
   id: serial("id").primaryKey(),
   userId: text("user_id"),
+  displayName: text("display_name"),
   subject: text("subject").notNull(),
   class: integer("class").notNull(),
   board: text("board").notNull(),

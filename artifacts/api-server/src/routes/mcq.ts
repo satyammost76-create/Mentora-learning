@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, mcqCategoriesTable, mcqQuestionsTable, mcqScoresTable } from "@workspace/db";
-import { eq, and, desc, avg, max, type SQL } from "drizzle-orm";
+import { eq, and, desc, avg, max, sum, count, type SQL } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import {
   ListMcqQuestionsQueryParams,
@@ -45,6 +45,37 @@ router.get("/mcq/questions", async (req, res): Promise<void> => {
   res.json(ListMcqQuestionsResponse.parse(questions));
 });
 
+router.get("/mcq/leaderboard", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      userId: mcqScoresTable.userId,
+      displayName: sql<string | null>`MAX(${mcqScoresTable.displayName})`,
+      bestScore: sql<number>`MAX(${mcqScoresTable.percentage})`,
+      averageScore: sql<number>`AVG(${mcqScoresTable.percentage})`,
+      totalQuizzes: sql<number>`COUNT(*)::int`,
+      totalCorrect: sql<number>`SUM(${mcqScoresTable.correctAnswers})::int`,
+      totalQuestions: sql<number>`SUM(${mcqScoresTable.totalQuestions})::int`,
+    })
+    .from(mcqScoresTable)
+    .where(sql`${mcqScoresTable.userId} IS NOT NULL`)
+    .groupBy(mcqScoresTable.userId)
+    .orderBy(sql`MAX(${mcqScoresTable.percentage}) DESC`)
+    .limit(20);
+
+  const leaderboard = rows.map((row, index) => ({
+    userId: row.userId!,
+    displayName: row.displayName ?? null,
+    bestScore: Number(row.bestScore),
+    averageScore: Number(row.averageScore),
+    totalQuizzes: row.totalQuizzes,
+    totalCorrect: row.totalCorrect,
+    totalQuestions: row.totalQuestions,
+    rank: index + 1,
+  }));
+
+  res.json(leaderboard);
+});
+
 router.get("/mcq/scores", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
 
@@ -70,7 +101,12 @@ router.post("/mcq/scores", async (req, res): Promise<void> => {
 
   const [score] = await db
     .insert(mcqScoresTable)
-    .values({ ...parsed.data, percentage, userId: userId ?? null })
+    .values({
+      ...parsed.data,
+      percentage,
+      userId: userId ?? null,
+      displayName: parsed.data.displayName ?? null,
+    })
     .returning();
 
   res.status(201).json(score);

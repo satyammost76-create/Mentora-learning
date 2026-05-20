@@ -114,6 +114,19 @@ export interface McqScoreInput {
   totalQuestions: number;
   correctAnswers: number;
   timeTakenSeconds: number;
+  displayName?: string;
+}
+
+export interface LeaderboardEntry {
+  userId: string;
+  /** @nullable */
+  displayName?: string | null;
+  bestScore: number;
+  averageScore: number;
+  totalQuizzes: number;
+  totalCorrect: number;
+  totalQuestions: number;
+  rank: number;
 }
 
 export interface McqScore {

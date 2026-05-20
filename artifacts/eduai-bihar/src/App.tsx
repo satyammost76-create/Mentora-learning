@@ -17,6 +17,7 @@ import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/not-found";
+import Leaderboard from "@/pages/Leaderboard";
 
 const queryClient = new QueryClient();
 
@@ -161,6 +162,7 @@ function Router() {
           </Route>
           <Route path="/notes" component={Notes} />
           <Route path="/mcq" component={McqPractice} />
+          <Route path="/leaderboard" component={Leaderboard} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
           <Route component={NotFound} />

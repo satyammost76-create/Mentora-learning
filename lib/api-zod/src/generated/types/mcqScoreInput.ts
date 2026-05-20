@@ -13,4 +13,5 @@ export interface McqScoreInput {
   totalQuestions: number;
   correctAnswers: number;
   timeTakenSeconds: number;
+  displayName?: string;
 }
