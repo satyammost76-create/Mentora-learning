@@ -340,6 +340,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/McqScore"
 
+  /progress:
+    get:
+      operationId: getStudyProgress
+      tags: [progress]
+      summary: Get per-subject study progress for the current user
+      responses:
+        "200":
+          description: Subject progress list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectProgress"
+
   /mcq/leaderboard:
     get:
       operationId: getMcqLeaderboard
@@ -647,6 +662,42 @@ components:
         - totalQuestions
         - correctAnswers
         - timeTakenSeconds
+
+    SubjectProgress:
+      type: object
+      properties:
+        subject:
+          type: string
+        class:
+          type: integer
+        board:
+          type: string
+        notesAvailable:
+          type: integer
+        mcqAttempts:
+          type: integer
+        bestMcqScore:
+          type: ["number", "null"]
+        avgMcqScore:
+          type: ["number", "null"]
+        doubtsAsked:
+          type: integer
+        lastActivityAt:
+          type: ["string", "null"]
+          format: date-time
+        progressLevel:
+          type: string
+          enum: ["not_started", "beginner", "intermediate", "advanced"]
+      required:
+        - subject
+        - class
+        - board
+        - notesAvailable
+        - mcqAttempts
+        - bestMcqScore
+        - avgMcqScore
+        - doubtsAsked
+        - progressLevel
 
     LeaderboardEntry:
       type: object

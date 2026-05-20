@@ -41,7 +41,8 @@ import type {
   OpenaiImageOutput,
   OpenaiMessage,
   OpenaiMessageInput,
-  OpenaiVoiceMessageInput
+  OpenaiVoiceMessageInput,
+  SubjectProgress
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1267,6 +1268,83 @@ export const useSubmitMcqScore = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getSubmitMcqScoreMutationOptions(options));
     }
+
+export const getGetStudyProgressUrl = () => {
+
+
+
+
+  return `/api/progress`
+}
+
+/**
+ * @summary Get per-subject study progress for the current user
+ */
+export const getStudyProgress = async ( options?: RequestInit): Promise<SubjectProgress[]> => {
+
+  return customFetch<SubjectProgress[]>(getGetStudyProgressUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStudyProgressQueryKey = () => {
+    return [
+    `/api/progress`
+    ] as const;
+    }
+
+
+export const getGetStudyProgressQueryOptions = <TData = Awaited<ReturnType<typeof getStudyProgress>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStudyProgressQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStudyProgress>>> = ({ signal }) => getStudyProgress({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStudyProgress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStudyProgressQueryResult = NonNullable<Awaited<ReturnType<typeof getStudyProgress>>>
+export type GetStudyProgressQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get per-subject study progress for the current user
+ */
+
+export function useGetStudyProgress<TData = Awaited<ReturnType<typeof getStudyProgress>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStudyProgressQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetMcqLeaderboardUrl = () => {
 

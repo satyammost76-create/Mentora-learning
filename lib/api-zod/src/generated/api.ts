@@ -244,6 +244,24 @@ export const SubmitMcqScoreBody = zod.object({
 
 
 /**
+ * @summary Get per-subject study progress for the current user
+ */
+export const GetStudyProgressResponseItem = zod.object({
+  "subject": zod.string(),
+  "class": zod.number(),
+  "board": zod.string(),
+  "notesAvailable": zod.number(),
+  "mcqAttempts": zod.number(),
+  "bestMcqScore": zod.number().nullable(),
+  "avgMcqScore": zod.number().nullable(),
+  "doubtsAsked": zod.number(),
+  "lastActivityAt": zod.coerce.date().nullish(),
+  "progressLevel": zod.enum(['not_started', 'beginner', 'intermediate', 'advanced'])
+})
+export const GetStudyProgressResponse = zod.array(GetStudyProgressResponseItem)
+
+
+/**
  * @summary Get top scorers leaderboard
  */
 export const GetMcqLeaderboardResponseItem = zod.object({

@@ -29,3 +29,5 @@ export * from './openaiImageOutput';
 export * from './openaiMessage';
 export * from './openaiMessageInput';
 export * from './openaiVoiceMessageInput';
+export * from './subjectProgress';
+export * from './subjectProgressProgressLevel';

@@ -117,6 +117,32 @@ export interface McqScoreInput {
   displayName?: string;
 }
 
+export type SubjectProgressProgressLevel = typeof SubjectProgressProgressLevel[keyof typeof SubjectProgressProgressLevel];
+
+
+export const SubjectProgressProgressLevel = {
+  not_started: 'not_started',
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  advanced: 'advanced',
+} as const;
+
+export interface SubjectProgress {
+  subject: string;
+  class: number;
+  board: string;
+  notesAvailable: number;
+  mcqAttempts: number;
+  /** @nullable */
+  bestMcqScore: number | null;
+  /** @nullable */
+  avgMcqScore: number | null;
+  doubtsAsked: number;
+  /** @nullable */
+  lastActivityAt?: string | null;
+  progressLevel: SubjectProgressProgressLevel;
+}
+
 export interface LeaderboardEntry {
   userId: string;
   /** @nullable */

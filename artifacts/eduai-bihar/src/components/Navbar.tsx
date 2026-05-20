@@ -21,6 +21,7 @@ export function Navbar() {
     { name: "Notes", href: "/notes" },
     { name: "MCQ Practice", href: "/mcq" },
     { name: "Leaderboard", href: "/leaderboard" },
+    { name: "Progress", href: "/progress" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
