@@ -1,12 +1,18 @@
-import { Link } from "wouter";
-import { BrainCircuit, Menu, Moon, Sun, X } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { BrainCircuit, Menu, Moon, Sun, X, LogIn, LogOut, User } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { useState } from "react";
 import { Button } from "./ui/button";
+import { Show, useClerk, useUser } from "@clerk/react";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export function Navbar() {
   const { theme, setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
+  const { signOut } = useClerk();
+  const { user } = useUser();
+  const [, setLocation] = useLocation();
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -28,10 +34,15 @@ export function Navbar() {
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-6">
           {navLinks.map((link) => (
-            <Link key={link.name} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <Link
+              key={link.name}
+              href={link.href}
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
               {link.name}
             </Link>
           ))}
+
           <Button
             variant="ghost"
             size="icon"
@@ -41,6 +52,35 @@ export function Navbar() {
             <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             <span className="sr-only">Toggle theme</span>
           </Button>
+
+          <Show when="signed-out">
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/sign-in">Sign In</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/sign-up">Sign Up</Link>
+              </Button>
+            </div>
+          </Show>
+
+          <Show when="signed-in">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground flex items-center gap-1">
+                <User className="h-4 w-4" />
+                {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0]}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => signOut({ redirectUrl: basePath || "/" })}
+                className="flex items-center gap-1"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign Out
+              </Button>
+            </div>
+          </Show>
         </div>
 
         {/* Mobile Nav Toggle */}
@@ -74,6 +114,33 @@ export function Navbar() {
                 {link.name}
               </Link>
             ))}
+            <div className="pt-2 border-t flex flex-col gap-2">
+              <Show when="signed-out">
+                <Button variant="outline" size="sm" asChild className="w-full">
+                  <Link href="/sign-in" onClick={() => setIsOpen(false)}>
+                    <LogIn className="h-4 w-4 mr-2" />
+                    Sign In
+                  </Link>
+                </Button>
+                <Button size="sm" asChild className="w-full">
+                  <Link href="/sign-up" onClick={() => setIsOpen(false)}>Sign Up</Link>
+                </Button>
+              </Show>
+              <Show when="signed-in">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setIsOpen(false);
+                    signOut({ redirectUrl: basePath || "/" });
+                  }}
+                  className="w-full"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Sign Out
+                </Button>
+              </Show>
+            </div>
           </div>
         </div>
       )}
