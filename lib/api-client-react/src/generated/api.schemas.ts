@@ -5,6 +5,39 @@
  * EduAI Bihar - AI-powered study platform API
  * OpenAPI spec version: 0.1.0
  */
+export interface ScheduleInput {
+  board: string;
+  class: number;
+  examDate: string;
+  weakSubjects: string[];
+}
+
+export interface StudyScheduleSession {
+  subject: string;
+  duration: string;
+  topics: string[];
+  tip: string;
+}
+
+export interface StudyScheduleDay {
+  day: string;
+  sessions: StudyScheduleSession[];
+}
+
+export interface StudyScheduleWeek {
+  week: number;
+  theme: string;
+  days: StudyScheduleDay[];
+}
+
+export interface StudySchedule {
+  title: string;
+  totalDays: number;
+  totalWeeks: number;
+  weeklyPlan: StudyScheduleWeek[];
+  generalTips: string[];
+}
+
 export interface TranscribeInput {
   /** Base64-encoded audio data */
   audio: string;

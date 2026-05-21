@@ -1,2 +1,9 @@
 User-agent: *
 Allow: /
+
+Disallow: /dashboard
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /api/
+
+Sitemap: https://705e1aec-7604-4b33-a31b-9562343b800f-00-2dws4kx9hs3wz.sisko.replit.dev/sitemap.xml

@@ -189,6 +189,87 @@ router.post("/openai/conversations/:id/messages", async (req, res): Promise<void
   res.end();
 });
 
+router.post("/openai/schedule", async (req, res): Promise<void> => {
+  const { board, class: cls, examDate, weakSubjects } = req.body as {
+    board?: string;
+    class?: number;
+    examDate?: string;
+    weakSubjects?: string[];
+  };
+
+  if (!board || !cls || !examDate || !Array.isArray(weakSubjects)) {
+    res.status(400).json({ error: "board, class, examDate, and weakSubjects are required" });
+    return;
+  }
+
+  const today = new Date();
+  const exam = new Date(examDate);
+  const daysLeft = Math.max(1, Math.floor((exam.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+  const totalWeeks = Math.min(Math.ceil(daysLeft / 7), 12);
+
+  const systemPrompt = `You are an expert academic planner for Indian school students. 
+Always respond with valid JSON only — no markdown, no explanation outside the JSON object.`;
+
+  const userPrompt = `Create a ${totalWeeks}-week personalised study schedule for a Class ${cls} ${board} student.
+Exam date: ${examDate} (${daysLeft} days away).
+Subjects needing extra focus: ${weakSubjects.length > 0 ? weakSubjects.join(", ") : "none specified"}.
+
+Return ONLY this exact JSON structure (no extra text):
+{
+  "title": "Study Plan — Class ${cls} ${board}",
+  "totalDays": ${daysLeft},
+  "totalWeeks": ${totalWeeks},
+  "weeklyPlan": [
+    {
+      "week": 1,
+      "theme": "Foundation Building",
+      "days": [
+        {
+          "day": "Monday",
+          "sessions": [
+            {
+              "subject": "Mathematics",
+              "duration": "2 hours",
+              "topics": ["Topic 1", "Topic 2"],
+              "tip": "One practical study tip for this session"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "generalTips": ["Tip 1", "Tip 2", "Tip 3", "Tip 4", "Tip 5"]
+}
+
+Rules:
+- Each day should have 2–3 sessions
+- Allocate more time and sessions to the weak subjects: ${weakSubjects.join(", ")}
+- Week themes should progress logically (Foundation → Practice → Revision → Mock Tests)
+- Topics should match the actual ${board} Class ${cls} syllabus
+- Keep it realistic — max 6 hours of study per day
+- Include Sunday as a light revision or rest day
+- generalTips should be 5 practical, specific tips for this student`;
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 4096,
+    });
+
+    const raw = completion.choices[0]?.message?.content ?? "{}";
+    const schedule = JSON.parse(raw);
+    res.json(schedule);
+  } catch (error) {
+    req.log.error({ error }, "Schedule generation failed");
+    res.status(500).json({ error: "Failed to generate schedule. Please try again." });
+  }
+});
+
 router.post("/openai/transcribe", async (req, res): Promise<void> => {
   const { audio, mimeType = "audio/webm" } = req.body as { audio?: string; mimeType?: string };
 

@@ -107,6 +107,37 @@ export const SendOpenaiVoiceMessageBody = zod.object({
 
 
 /**
+ * @summary Generate a personalized AI study schedule
+ */
+export const GenerateStudyScheduleBody = zod.object({
+  "board": zod.string(),
+  "class": zod.number(),
+  "examDate": zod.coerce.date(),
+  "weakSubjects": zod.array(zod.string())
+})
+
+export const GenerateStudyScheduleResponse = zod.object({
+  "title": zod.string(),
+  "totalDays": zod.number(),
+  "totalWeeks": zod.number(),
+  "weeklyPlan": zod.array(zod.object({
+  "week": zod.number(),
+  "theme": zod.string(),
+  "days": zod.array(zod.object({
+  "day": zod.string(),
+  "sessions": zod.array(zod.object({
+  "subject": zod.string(),
+  "duration": zod.string(),
+  "topics": zod.array(zod.string()),
+  "tip": zod.string()
+}))
+}))
+})),
+  "generalTips": zod.array(zod.string())
+})
+
+
+/**
  * @summary Transcribe audio to text using Whisper
  */
 export const TranscribeAudioBody = zod.object({

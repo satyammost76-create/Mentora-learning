@@ -170,6 +170,25 @@ paths:
           description: SSE stream of transcript and audio chunks
           content:
             text/event-stream: {}
+  /openai/schedule:
+    post:
+      operationId: generateStudySchedule
+      tags: [openai]
+      summary: Generate a personalized AI study schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleInput"
+      responses:
+        "200":
+          description: Generated study schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySchedule"
+
   /openai/transcribe:
     post:
       operationId: transcribeAudio
@@ -451,6 +470,98 @@ paths:
 
 components:
   schemas:
+    ScheduleInput:
+      type: object
+      properties:
+        board:
+          type: string
+        class:
+          type: integer
+        examDate:
+          type: string
+          format: date
+        weakSubjects:
+          type: array
+          items:
+            type: string
+      required:
+        - board
+        - class
+        - examDate
+        - weakSubjects
+
+    StudyScheduleSession:
+      type: object
+      properties:
+        subject:
+          type: string
+        duration:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+        tip:
+          type: string
+      required:
+        - subject
+        - duration
+        - topics
+        - tip
+
+    StudyScheduleDay:
+      type: object
+      properties:
+        day:
+          type: string
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyScheduleSession"
+      required:
+        - day
+        - sessions
+
+    StudyScheduleWeek:
+      type: object
+      properties:
+        week:
+          type: integer
+        theme:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyScheduleDay"
+      required:
+        - week
+        - theme
+        - days
+
+    StudySchedule:
+      type: object
+      properties:
+        title:
+          type: string
+        totalDays:
+          type: integer
+        totalWeeks:
+          type: integer
+        weeklyPlan:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyScheduleWeek"
+        generalTips:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - totalDays
+        - totalWeeks
+        - weeklyPlan
+        - generalTips
+
     TranscribeInput:
       type: object
       properties:

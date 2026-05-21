@@ -22,6 +22,7 @@ export function Navbar() {
     { name: "MCQ Practice", href: "/mcq" },
     { name: "Leaderboard", href: "/leaderboard" },
     { name: "Progress", href: "/progress" },
+    { name: "Schedule", href: "/schedule" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];

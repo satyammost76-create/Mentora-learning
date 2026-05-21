@@ -42,6 +42,8 @@ import type {
   OpenaiMessage,
   OpenaiMessageInput,
   OpenaiVoiceMessageInput,
+  ScheduleInput,
+  StudySchedule,
   SubjectProgress,
   TranscribeInput,
   TranscribeResponse
@@ -651,6 +653,77 @@ export const useSendOpenaiVoiceMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendOpenaiVoiceMessageMutationOptions(options));
+    }
+
+export const getGenerateStudyScheduleUrl = () => {
+
+
+
+
+  return `/api/openai/schedule`
+}
+
+/**
+ * @summary Generate a personalized AI study schedule
+ */
+export const generateStudySchedule = async (scheduleInput: ScheduleInput, options?: RequestInit): Promise<StudySchedule> => {
+
+  return customFetch<StudySchedule>(getGenerateStudyScheduleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      scheduleInput,)
+  }
+);}
+
+
+
+
+export const getGenerateStudyScheduleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateStudySchedule>>, TError,{data: BodyType<ScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateStudySchedule>>, TError,{data: BodyType<ScheduleInput>}, TContext> => {
+
+const mutationKey = ['generateStudySchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateStudySchedule>>, {data: BodyType<ScheduleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateStudySchedule(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateStudyScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof generateStudySchedule>>>
+    export type GenerateStudyScheduleMutationBody = BodyType<ScheduleInput>
+    export type GenerateStudyScheduleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate a personalized AI study schedule
+ */
+export const useGenerateStudySchedule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateStudySchedule>>, TError,{data: BodyType<ScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateStudySchedule>>,
+        TError,
+        {data: BodyType<ScheduleInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateStudyScheduleMutationOptions(options));
     }
 
 export const getTranscribeAudioUrl = () => {
