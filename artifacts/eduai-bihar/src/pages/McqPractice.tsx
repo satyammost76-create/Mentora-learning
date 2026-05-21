@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useListMcqCategories, useListMcqQuestions, useSubmitMcqScore, useGetMcqStats } from "@workspace/api-client-react";
+import { useListMcqCategories, useListMcqQuestions, useSubmitMcqScore, useGetMcqStats, getListMcqQuestionsQueryKey } from "@workspace/api-client-react";
 import { useUser } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
@@ -106,7 +106,7 @@ function QuizRunner({ category, onExit }: { category: any, onExit: () => void })
     class: category.class,
     board: category.board,
     limit: 10
-  }, { query: { enabled: !!category } });
+  }, { query: { enabled: !!category, queryKey: getListMcqQuestionsQueryKey({ subject: category.subject, class: category.class, board: category.board, limit: 10 }) } });
 
   const submitScore = useSubmitMcqScore();
   const { user } = useUser();

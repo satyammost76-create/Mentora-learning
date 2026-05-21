@@ -107,6 +107,19 @@ export const SendOpenaiVoiceMessageBody = zod.object({
 
 
 /**
+ * @summary Transcribe audio to text using Whisper
+ */
+export const TranscribeAudioBody = zod.object({
+  "audio": zod.string().describe('Base64-encoded audio data'),
+  "mimeType": zod.string().optional().describe('MIME type of the audio (e.g. audio\/webm)')
+})
+
+export const TranscribeAudioResponse = zod.object({
+  "transcript": zod.string()
+})
+
+
+/**
  * @summary Generate an image from a text prompt
  */
 export const GenerateOpenaiImageBody = zod.object({

@@ -170,6 +170,25 @@ paths:
           description: SSE stream of transcript and audio chunks
           content:
             text/event-stream: {}
+  /openai/transcribe:
+    post:
+      operationId: transcribeAudio
+      tags: [openai]
+      summary: Transcribe audio to text using Whisper
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscribeInput"
+      responses:
+        "200":
+          description: Transcription result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscribeResponse"
+
   /openai/generate-image:
     post:
       operationId: generateOpenaiImage
@@ -432,6 +451,26 @@ paths:
 
 components:
   schemas:
+    TranscribeInput:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+        mimeType:
+          type: string
+          description: MIME type of the audio (e.g. audio/webm)
+      required:
+        - audio
+
+    TranscribeResponse:
+      type: object
+      properties:
+        transcript:
+          type: string
+      required:
+        - transcript
+
     HealthStatus:
       type: object
       properties:

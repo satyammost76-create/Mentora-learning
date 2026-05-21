@@ -5,6 +5,17 @@
  * EduAI Bihar - AI-powered study platform API
  * OpenAPI spec version: 0.1.0
  */
+export interface TranscribeInput {
+  /** Base64-encoded audio data */
+  audio: string;
+  /** MIME type of the audio (e.g. audio/webm) */
+  mimeType?: string;
+}
+
+export interface TranscribeResponse {
+  transcript: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

@@ -31,3 +31,5 @@ export * from './openaiMessageInput';
 export * from './openaiVoiceMessageInput';
 export * from './subjectProgress';
 export * from './subjectProgressProgressLevel';
+export * from './transcribeInput';
+export * from './transcribeResponse';

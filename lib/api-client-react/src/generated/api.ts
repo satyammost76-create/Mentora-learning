@@ -42,7 +42,9 @@ import type {
   OpenaiMessage,
   OpenaiMessageInput,
   OpenaiVoiceMessageInput,
-  SubjectProgress
+  SubjectProgress,
+  TranscribeInput,
+  TranscribeResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -649,6 +651,77 @@ export const useSendOpenaiVoiceMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendOpenaiVoiceMessageMutationOptions(options));
+    }
+
+export const getTranscribeAudioUrl = () => {
+
+
+
+
+  return `/api/openai/transcribe`
+}
+
+/**
+ * @summary Transcribe audio to text using Whisper
+ */
+export const transcribeAudio = async (transcribeInput: TranscribeInput, options?: RequestInit): Promise<TranscribeResponse> => {
+
+  return customFetch<TranscribeResponse>(getTranscribeAudioUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      transcribeInput,)
+  }
+);}
+
+
+
+
+export const getTranscribeAudioMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transcribeAudio>>, TError,{data: BodyType<TranscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transcribeAudio>>, TError,{data: BodyType<TranscribeInput>}, TContext> => {
+
+const mutationKey = ['transcribeAudio'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transcribeAudio>>, {data: BodyType<TranscribeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  transcribeAudio(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TranscribeAudioMutationResult = NonNullable<Awaited<ReturnType<typeof transcribeAudio>>>
+    export type TranscribeAudioMutationBody = BodyType<TranscribeInput>
+    export type TranscribeAudioMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Transcribe audio to text using Whisper
+ */
+export const useTranscribeAudio = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transcribeAudio>>, TError,{data: BodyType<TranscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof transcribeAudio>>,
+        TError,
+        {data: BodyType<TranscribeInput>},
+        TContext
+      > => {
+      return useMutation(getTranscribeAudioMutationOptions(options));
     }
 
 export const getGenerateOpenaiImageUrl = () => {

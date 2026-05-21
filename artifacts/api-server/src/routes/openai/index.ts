@@ -189,6 +189,36 @@ router.post("/openai/conversations/:id/messages", async (req, res): Promise<void
   res.end();
 });
 
+router.post("/openai/transcribe", async (req, res): Promise<void> => {
+  const { audio, mimeType = "audio/webm" } = req.body as { audio?: string; mimeType?: string };
+
+  if (!audio || typeof audio !== "string") {
+    res.status(400).json({ error: "Audio data required" });
+    return;
+  }
+
+  try {
+    const { toFile } = await import("openai");
+    const audioBuffer = Buffer.from(audio, "base64");
+    const ext = mimeType.includes("mp4") || mimeType.includes("m4a")
+      ? "mp4"
+      : mimeType.includes("ogg")
+      ? "ogg"
+      : "webm";
+    const audioFile = await toFile(audioBuffer, `audio.${ext}`, { type: mimeType });
+
+    const transcription = await openai.audio.transcriptions.create({
+      file: audioFile,
+      model: "whisper-1",
+    });
+
+    res.json({ transcript: transcription.text });
+  } catch (error) {
+    req.log.error({ error }, "Transcription failed");
+    res.status(500).json({ error: "Transcription failed" });
+  }
+});
+
 router.post("/openai/generate-image", async (req, res): Promise<void> => {
   const parsed = GenerateOpenaiImageBody.safeParse(req.body);
   if (!parsed.success) {
