@@ -187,13 +187,13 @@ function ClerkProviderWithRoutes() {
       localization={{
         signIn: {
           start: {
-            title: "Welcome back to EduAI Bihar",
+            title: "Welcome back to Mentora Learning",
             subtitle: "Sign in to continue learning",
           },
         },
         signUp: {
           start: {
-            title: "Join EduAI Bihar",
+            title: "Join Mentora Learning",
             subtitle: "Start your learning journey today",
           },
         },

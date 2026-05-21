@@ -31,7 +31,7 @@ export function Navbar() {
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 font-bold text-xl text-primary">
           <BrainCircuit className="h-6 w-6" />
-          <span className="hidden sm:inline-block">EduAI Bihar</span>
+          <span className="hidden sm:inline-block">Mentora Learning</span>
         </Link>
 
         {/* Desktop Nav */}

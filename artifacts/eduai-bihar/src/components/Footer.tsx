@@ -4,9 +4,9 @@ export function Footer() {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2">
-            <h2 className="text-xl font-bold text-primary mb-2">EduAI Bihar</h2>
+            <h2 className="text-xl font-bold text-primary mb-2">Mentora Learning</h2>
             <p className="text-muted-foreground text-sm max-w-sm">
-              The smartest AI study companion for Bihar Board and CBSE students. 
+              The smartest AI study companion for Bihar Board and CBSE students.
               Get instant doubt solutions, access high-quality notes, and practice MCQs.
             </p>
           </div>
@@ -28,7 +28,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} EduAI Bihar. All rights reserved.
+          © {new Date().getFullYear()} Mentora Learning. All rights reserved.
         </div>
       </div>
     </footer>
