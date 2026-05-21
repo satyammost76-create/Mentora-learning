@@ -1,9 +1,33 @@
 import { Link, useLocation } from "wouter";
-import { BrainCircuit, Menu, Moon, Sun, X, LogIn, LogOut, User } from "lucide-react";
+import { BrainCircuit, Menu, Moon, Sun, X, LogIn, LogOut, User, Coins } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Show, useClerk, useUser } from "@clerk/react";
+import { useGetCredits } from "@workspace/api-client-react";
+import { cn } from "@/lib/utils";
+
+function CreditBadge() {
+  const { data: creditsData } = useGetCredits();
+  const count = creditsData?.credits ?? null;
+  if (count === null) return null;
+  return (
+    <span
+      title={`${count} credits remaining`}
+      className={cn(
+        "inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border",
+        count <= 0
+          ? "border-red-300 text-red-600 bg-red-50 dark:bg-red-900/20 dark:text-red-400"
+          : count < 5
+          ? "border-amber-300 text-amber-600 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-400"
+          : "border-primary/30 text-primary bg-primary/5"
+      )}
+    >
+      <Coins className="h-3 w-3" />
+      {count}
+    </span>
+  );
+}
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -82,6 +106,7 @@ export function Navbar() {
 
           <Show when="signed-in">
             <div className="flex items-center gap-2">
+              <CreditBadge />
               <span className="text-sm text-muted-foreground flex items-center gap-1">
                 <User className="h-4 w-4" />
                 {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0]}

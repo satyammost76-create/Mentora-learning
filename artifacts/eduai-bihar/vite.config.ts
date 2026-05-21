@@ -58,6 +58,22 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "framer-motion",
+      "date-fns",
+      "lucide-react",
+      "wouter",
+      "@tanstack/react-query",
+      "clsx",
+      "tailwind-merge",
+      "@clerk/react",
+      "@clerk/themes",
+    ],
+  },
   server: {
     port,
     strictPort: true,

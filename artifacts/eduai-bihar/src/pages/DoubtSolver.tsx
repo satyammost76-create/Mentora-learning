@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { useCreateOpenaiConversation, useListDoubts, useSaveDoubt, useDeleteDoubt, getListDoubtsQueryKey } from "@workspace/api-client-react";
+import { useCreateOpenaiConversation, useListDoubts, useSaveDoubt, useDeleteDoubt, getListDoubtsQueryKey, getGetCreditsQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -48,6 +48,13 @@ export default function DoubtSolver() {
         body: JSON.stringify({ content: question }),
       });
 
+      if (response.status === 402) {
+        const data = await response.json() as { currentCredits: number; required: number };
+        toast({ title: "Not enough credits", description: `You need ${data.required} credits to ask a question. You have ${data.currentCredits} credit${data.currentCredits === 1 ? "" : "s"} left.`, variant: "destructive" });
+        setIsStreaming(false);
+        return;
+      }
+
       if (!response.body) throw new Error("No response body");
 
       const reader = response.body.getReader();
@@ -75,6 +82,7 @@ export default function DoubtSolver() {
           }
         }
       }
+      queryClient.invalidateQueries({ queryKey: getGetCreditsQueryKey() });
     } catch {
       toast({
         title: "Error",

@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CreditBalance,
+  CreditError,
   Doubt,
   DoubtInput,
   HealthStatus,
@@ -46,7 +48,8 @@ import type {
   StudySchedule,
   SubjectProgress,
   TranscribeInput,
-  TranscribeResponse
+  TranscribeResponse,
+  UseCreditsInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -653,6 +656,154 @@ export const useSendOpenaiVoiceMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendOpenaiVoiceMessageMutationOptions(options));
+    }
+
+export const getGetCreditsUrl = () => {
+
+
+
+
+  return `/api/credits`
+}
+
+/**
+ * @summary Get current user credit balance (auto-initialises to 20 for new users)
+ */
+export const getCredits = async ( options?: RequestInit): Promise<CreditBalance> => {
+
+  return customFetch<CreditBalance>(getGetCreditsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCreditsQueryKey = () => {
+    return [
+    `/api/credits`
+    ] as const;
+    }
+
+
+export const getGetCreditsQueryOptions = <TData = Awaited<ReturnType<typeof getCredits>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCredits>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCreditsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCredits>>> = ({ signal }) => getCredits({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCredits>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCreditsQueryResult = NonNullable<Awaited<ReturnType<typeof getCredits>>>
+export type GetCreditsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get current user credit balance (auto-initialises to 20 for new users)
+ */
+
+export function useGetCredits<TData = Awaited<ReturnType<typeof getCredits>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCredits>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCreditsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUseCreditsUrl = () => {
+
+
+
+
+  return `/api/credits/use`
+}
+
+/**
+ * @summary Deduct credits for a feature
+ */
+export const useCredits = async (useCreditsInput: UseCreditsInput, options?: RequestInit): Promise<CreditBalance> => {
+
+  return customFetch<CreditBalance>(getUseCreditsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      useCreditsInput,)
+  }
+);}
+
+
+
+
+export const getUseCreditsMutationOptions = <TError = ErrorType<void | CreditError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof useCredits>>, TError,{data: BodyType<UseCreditsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof useCredits>>, TError,{data: BodyType<UseCreditsInput>}, TContext> => {
+
+const mutationKey = ['useCredits'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof useCredits>>, {data: BodyType<UseCreditsInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  useCredits(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UseCreditsMutationResult = NonNullable<Awaited<ReturnType<typeof useCredits>>>
+    export type UseCreditsMutationBody = BodyType<UseCreditsInput>
+    export type UseCreditsMutationError = ErrorType<void | CreditError>
+
+    /**
+ * @summary Deduct credits for a feature
+ */
+export const useUseCredits = <TError = ErrorType<void | CreditError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof useCredits>>, TError,{data: BodyType<UseCreditsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof useCredits>>,
+        TError,
+        {data: BodyType<UseCreditsInput>},
+        TContext
+      > => {
+      return useMutation(getUseCreditsMutationOptions(options));
     }
 
 export const getGenerateStudyScheduleUrl = () => {

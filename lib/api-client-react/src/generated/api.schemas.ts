@@ -5,6 +5,25 @@
  * EduAI Bihar - AI-powered study platform API
  * OpenAPI spec version: 0.1.0
  */
+export interface CreditBalance {
+  userId: string;
+  credits: number;
+  updatedAt: string;
+}
+
+export interface UseCreditsInput {
+  /** Feature name (doubt_solver, mcq_practice, study_schedule) */
+  feature: string;
+  /** Number of credits to deduct */
+  amount: number;
+}
+
+export interface CreditError {
+  error: string;
+  currentCredits: number;
+  required: number;
+}
+
 export interface ScheduleInput {
   board: string;
   class: number;

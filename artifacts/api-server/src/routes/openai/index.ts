@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { db, conversations as conversationsTable, messages as messagesTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { db, conversations as conversationsTable, messages as messagesTable, userCreditsTable } from "@workspace/db";
+import { eq, desc, sql } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import {
   CreateOpenaiConversationBody,
@@ -126,6 +127,19 @@ router.post("/openai/conversations/:id/messages", async (req, res): Promise<void
     return;
   }
 
+  const { userId: authUserId } = getAuth(req);
+  if (authUserId) {
+    const existing = await db.select().from(userCreditsTable).where(eq(userCreditsTable.userId, authUserId));
+    if (existing.length === 0) {
+      await db.insert(userCreditsTable).values({ userId: authUserId, credits: 18 });
+    } else if (existing[0].credits < 2) {
+      res.status(402).json({ error: "Insufficient credits", currentCredits: existing[0].credits, required: 2 });
+      return;
+    } else {
+      await db.update(userCreditsTable).set({ credits: sql`credits - 2`, updatedAt: new Date() }).where(eq(userCreditsTable.userId, authUserId));
+    }
+  }
+
   await db.insert(messagesTable).values({
     conversationId: params.data.id,
     role: "user",
@@ -249,6 +263,19 @@ Rules:
 - Keep it realistic — max 6 hours of study per day
 - Include Sunday as a light revision or rest day
 - generalTips should be 5 practical, specific tips for this student`;
+
+  const { userId: scheduleUserId } = getAuth(req);
+  if (scheduleUserId) {
+    const existing = await db.select().from(userCreditsTable).where(eq(userCreditsTable.userId, scheduleUserId));
+    if (existing.length === 0) {
+      await db.insert(userCreditsTable).values({ userId: scheduleUserId, credits: 15 });
+    } else if (existing[0].credits < 5) {
+      res.status(402).json({ error: "Insufficient credits", currentCredits: existing[0].credits, required: 5 });
+      return;
+    } else {
+      await db.update(userCreditsTable).set({ credits: sql`credits - 5`, updatedAt: new Date() }).where(eq(userCreditsTable.userId, scheduleUserId));
+    }
+  }
 
   try {
     const completion = await openai.chat.completions.create({

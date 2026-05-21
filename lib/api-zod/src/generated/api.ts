@@ -107,6 +107,31 @@ export const SendOpenaiVoiceMessageBody = zod.object({
 
 
 /**
+ * @summary Get current user credit balance (auto-initialises to 20 for new users)
+ */
+export const GetCreditsResponse = zod.object({
+  "userId": zod.string(),
+  "credits": zod.number(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Deduct credits for a feature
+ */
+export const UseCreditsBody = zod.object({
+  "feature": zod.string().describe('Feature name (doubt_solver, mcq_practice, study_schedule)'),
+  "amount": zod.number().describe('Number of credits to deduct')
+})
+
+export const UseCreditsResponse = zod.object({
+  "userId": zod.string(),
+  "credits": zod.number(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Generate a personalized AI study schedule
  */
 export const GenerateStudyScheduleBody = zod.object({

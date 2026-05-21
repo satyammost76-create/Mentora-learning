@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './creditBalance';
+export * from './creditError';
 export * from './doubt';
 export * from './doubtInput';
 export * from './healthStatus';
@@ -38,3 +40,4 @@ export * from './subjectProgress';
 export * from './subjectProgressProgressLevel';
 export * from './transcribeInput';
 export * from './transcribeResponse';
+export * from './useCreditsInput';

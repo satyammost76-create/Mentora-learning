@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getGetCreditsQueryKey } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,6 +77,7 @@ type Schedule = {
 };
 
 export default function SchedulePage() {
+  const queryClient = useQueryClient();
   const [board, setBoard] = useState<string>("Bihar Board");
   const [cls, setCls] = useState<number>(10);
   const [examDate, setExamDate] = useState("");
@@ -126,6 +129,13 @@ export default function SchedulePage() {
         body: JSON.stringify({ board, class: cls, examDate, weakSubjects }),
       });
 
+      if (res.status === 402) {
+        const data = await res.json().catch(() => ({})) as { currentCredits?: number; required?: number };
+        const msg = data.required !== undefined ? `You need ${data.required} credits to generate a schedule. You have ${data.currentCredits ?? 0} credit${data.currentCredits === 1 ? "" : "s"} left.` : "Not enough credits to generate a schedule.";
+        setError(msg);
+        return;
+      }
+
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error((data as { error?: string }).error ?? "Failed to generate schedule");
@@ -133,6 +143,7 @@ export default function SchedulePage() {
 
       const data: Schedule = await res.json();
       setSchedule(data);
+      queryClient.invalidateQueries({ queryKey: getGetCreditsQueryKey() });
       setExpandedWeeks(new Set([1]));
       setTimeout(() => {
         document.getElementById("schedule-result")?.scrollIntoView({ behavior: "smooth" });

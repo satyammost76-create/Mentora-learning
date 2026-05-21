@@ -5,6 +5,7 @@ import mcqRouter from "./mcq";
 import doubtsRouter from "./doubts";
 import openaiRouter from "./openai";
 import progressRouter from "./progress";
+import creditsRouter from "./credits";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(mcqRouter);
 router.use(doubtsRouter);
 router.use(openaiRouter);
 router.use(progressRouter);
+router.use(creditsRouter);
 
 export default router;

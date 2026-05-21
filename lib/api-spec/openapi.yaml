@@ -18,6 +18,8 @@ tags:
     description: MCQ practice operations
   - name: doubts
     description: Saved doubt/question operations
+  - name: credits
+    description: User credit balance operations
 paths:
   /healthz:
     get:
@@ -170,6 +172,48 @@ paths:
           description: SSE stream of transcript and audio chunks
           content:
             text/event-stream: {}
+  /credits:
+    get:
+      operationId: getCredits
+      tags: [credits]
+      summary: Get current user credit balance (auto-initialises to 20 for new users)
+      responses:
+        "200":
+          description: Credit balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditBalance"
+        "401":
+          description: Unauthenticated
+
+  /credits/use:
+    post:
+      operationId: useCredits
+      tags: [credits]
+      summary: Deduct credits for a feature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UseCreditsInput"
+      responses:
+        "200":
+          description: Updated credit balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditBalance"
+        "402":
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditError"
+        "401":
+          description: Unauthenticated
+
   /openai/schedule:
     post:
       operationId: generateStudySchedule
@@ -470,6 +514,48 @@ paths:
 
 components:
   schemas:
+    CreditBalance:
+      type: object
+      properties:
+        userId:
+          type: string
+        credits:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - userId
+        - credits
+        - updatedAt
+
+    UseCreditsInput:
+      type: object
+      properties:
+        feature:
+          type: string
+          description: Feature name (doubt_solver, mcq_practice, study_schedule)
+        amount:
+          type: integer
+          description: Number of credits to deduct
+      required:
+        - feature
+        - amount
+
+    CreditError:
+      type: object
+      properties:
+        error:
+          type: string
+        currentCredits:
+          type: integer
+        required:
+          type: integer
+      required:
+        - error
+        - currentCredits
+        - required
+
     ScheduleInput:
       type: object
       properties:

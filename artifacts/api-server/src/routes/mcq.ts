@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, mcqCategoriesTable, mcqQuestionsTable, mcqScoresTable } from "@workspace/db";
+import { db, mcqCategoriesTable, mcqQuestionsTable, mcqScoresTable, userCreditsTable } from "@workspace/db";
 import { eq, and, desc, avg, max, sum, count, type SQL } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import {
@@ -109,6 +109,15 @@ router.post("/mcq/scores", async (req, res): Promise<void> => {
     })
     .returning();
 
+  if (userId) {
+    const existing = await db.select().from(userCreditsTable).where(eq(userCreditsTable.userId, userId));
+    if (existing.length === 0) {
+      await db.insert(userCreditsTable).values({ userId, credits: 19 });
+    } else if (existing[0].credits >= 1) {
+      await db.update(userCreditsTable).set({ credits: sql`credits - 1`, updatedAt: new Date() }).where(eq(userCreditsTable.userId, userId));
+    }
+  }
+
   res.status(201).json(score);
 });
 
@@ -138,7 +147,7 @@ router.get("/mcq/scores/stats", async (req, res): Promise<void> => {
 
   const totalQuizzes = countResult[0]?.count ?? 0;
   const averageScore = parseFloat(aggResult[0]?.avgScore ?? "0");
-  const bestScore = parseFloat(aggResult[0]?.bestScore ?? "0");
+  const bestScore = Number(aggResult[0]?.bestScore ?? 0);
 
   res.json(
     GetMcqStatsResponse.parse({
